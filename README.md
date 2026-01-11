@@ -21,7 +21,7 @@ pip install -r requirements.txt
 ### 2. サンプルゲームを起動
 
 ```bash
-cd contents/example_game
+cd example_game
 pip install -r requirements.txt
 python main.py
 ```
