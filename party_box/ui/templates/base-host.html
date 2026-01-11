@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }} - Host</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="/static/framework/css/party-box.css" rel="stylesheet">
+    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <script src="/static/framework/js/base-host.js"></script>
+    {% block head %}{% endblock %}
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body>
+    <script>
+        window.PARTY_BOX_LOCAL_IP = "{{ local_ip }}";
+    </script>
+
+    {% block body %}
+    <div x-data="hostApp()" class="min-h-screen p-4">
+        <!-- Header -->
+        <header class="glass p-4 rounded-2xl mb-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-primary">{{ title }}</h1>
+                <span class="text-sm text-text-light">Room: <span x-text="roomId"></span></span>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="phase-indicator" :class="phase === 'LOBBY' ? 'phase-lobby' : 'phase-active'" x-text="phase"></span>
+                <span class="text-lg">👥 <span x-text="Object.values(players).filter(p => p.is_connected).length"></span></span>
+            </div>
+        </header>
+
+        <div class="grid md:grid-cols-3 gap-4">
+            <!-- Left: QR & Players -->
+            <div class="space-y-4">
+                <!-- QR Code -->
+                <div class="glass p-4 rounded-2xl text-center" x-show="phase === 'LOBBY'">
+                    <h2 class="font-bold mb-2">参加用QRコード</h2>
+                    <div class="qr-container inline-block">
+                        <div id="qrcode"></div>
+                    </div>
+                    <div class="mt-2">
+                        <input type="text" :value="joinUrl" readonly
+                            class="text-xs text-center w-full bg-transparent border-none">
+                        <button @click="copyJoinUrl" class="btn-secondary text-xs mt-1">
+                            URLをコピー
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Players -->
+                <div class="glass p-4 rounded-2xl">
+                    <h2 class="font-bold mb-3">参加者 (<span x-text="Object.values(players).filter(p => p.is_connected).length"></span>)</h2>
+                    <div class="space-y-2 max-h-64 overflow-y-auto">
+                        <template x-for="player in Object.values(players).filter(p => p.is_connected)" :key="player.player_id">
+                            <div class="flex items-center gap-2 p-2 bg-white/30 rounded-lg">
+                                <div class="player-avatar player-avatar-sm" x-text="player.name[0]"></div>
+                                <span class="flex-1 truncate" x-text="player.name"></span>
+                                <span class="text-sm font-bold" x-text="player.score + 'pt'"></span>
+                            </div>
+                        </template>
+                        <div x-show="Object.values(players).filter(p => p.is_connected).length === 0" class="text-center text-text-light py-4">
+                            参加者を待っています...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Controls -->
+                <div class="glass p-4 rounded-2xl" x-show="phase === 'LOBBY'">
+                    <button @click="startGame"
+                        :disabled="Object.values(players).filter(p => p.is_connected).length < 1"
+                        class="btn-primary w-full py-3 disabled:opacity-50">
+                        ゲーム開始
+                    </button>
+                </div>
+
+                <div class="glass p-4 rounded-2xl" x-show="phase !== 'LOBBY'">
+                    <button @click="resetGame" class="btn-secondary w-full py-3">
+                        ロビーに戻る
+                    </button>
+                </div>
+            </div>
+
+            <!-- Center & Right: Game Content -->
+            <div class="md:col-span-2">
+                {% block game_content %}
+                <!-- Override this block in game-specific template -->
+                <div class="glass p-8 rounded-2xl text-center">
+                    <p class="text-xl">ゲームコンテンツはここに表示されます</p>
+                </div>
+                {% endblock %}
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

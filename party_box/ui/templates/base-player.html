@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{{ title }}</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="/static/framework/css/party-box.css" rel="stylesheet">
+    <script src="/static/framework/js/base-player.js"></script>
+    {% block head %}{% endblock %}
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body x-data="playerApp()" class="min-h-[100dvh] flex flex-col">
+
+    <!-- Header -->
+    <header class="glass p-3 text-center text-sm font-bold z-50">
+        <span class="text-primary">{{ title }}</span>
+        <span x-show="hasJoined" x-text="'@ ' + playerName" class="text-secondary ml-2"></span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col justify-center items-center p-4 w-full max-w-md mx-auto">
+
+        <!-- Login Screen -->
+        <template x-if="!hasJoined">
+            <div class="glass p-8 rounded-2xl w-full animate-fade-in">
+                <h1 class="text-2xl font-bold text-center mb-6">ゲームに参加</h1>
+                <input
+                    type="text"
+                    x-model="nameInput"
+                    placeholder="ニックネーム"
+                    class="w-full mb-4 text-lg"
+                    @keyup.enter="joinGame"
+                >
+                <button
+                    @click="joinGame"
+                    :disabled="!nameInput.trim()"
+                    class="btn-primary w-full py-4 text-lg disabled:opacity-50"
+                >
+                    参加する
+                </button>
+            </div>
+        </template>
+
+        <!-- Waiting in Lobby -->
+        <template x-if="hasJoined && isLobby">
+            <div class="text-center animate-pulse-slow">
+                <div class="text-6xl mb-4">🎮</div>
+                <h2 class="text-xl font-bold mb-2">準備完了！</h2>
+                <p class="text-text-light">ホストがゲームを開始するのを待ってね</p>
+            </div>
+        </template>
+
+        {% block game_content %}
+        <!-- Override this block in game-specific template -->
+
+        <!-- Generic Waiting -->
+        <template x-if="hasJoined && isWaiting && !isLobby">
+            <div class="text-center animate-pulse-slow">
+                <div class="text-6xl mb-4">⏳</div>
+                <h2 class="text-xl font-bold mb-2">お待ちください</h2>
+                <p class="text-text-light">処理中...</p>
+            </div>
+        </template>
+
+        <!-- Result -->
+        <template x-if="hasJoined && phase === 'RESULT'">
+            <div class="glass p-8 rounded-2xl w-full text-center animate-fade-in">
+                <h2 class="text-3xl font-bold mb-4 text-primary">結果</h2>
+                <div class="text-5xl font-bold mb-2" x-text="myRank + '位'"></div>
+                <div class="text-xl" x-text="myScore + 'pt'"></div>
+            </div>
+        </template>
+        {% endblock %}
+
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

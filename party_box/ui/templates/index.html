@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link rel="icon" href="data:,">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="/static/framework/css/party-box.css" rel="stylesheet">
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass p-8 rounded-3xl max-w-md w-full text-center animate-fade-in">
+        <h1 class="text-4xl font-bold mb-2 text-primary">{{ title }}</h1>
+        <p class="text-text-light mb-8">ホストとしてゲームを開始</p>
+
+        <div class="space-y-4">
+            <button
+                onclick="startAsHost()"
+                class="btn-primary w-full py-4 text-xl"
+            >
+                ゲームを作成
+            </button>
+
+            <div class="text-sm text-text-light">
+                <p>ボタンを押すとホスト画面が開きます。</p>
+                <p>参加者はQRコードから参加できます。</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function startAsHost() {
+            const roomId = Math.random().toString(36).substr(2, 6).toUpperCase();
+            window.location.href = '/host/' + roomId;
+        }
+    </script>
+</body>
+</html>

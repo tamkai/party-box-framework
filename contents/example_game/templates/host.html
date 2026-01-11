@@ -1,0 +1,149 @@
+{% extends "base-host.html" %}
+
+{% block head %}
+<script>
+function hostApp() {
+    return {
+        ...baseHostApp(),
+
+        // Quiz-specific state
+        quizState: null,
+
+        onStateUpdate(data) {
+            this.quizState = data.game_state;
+        },
+
+        nextQuestion() {
+            this.sendMessage('NEXT_QUESTION', {});
+        },
+
+        get currentQuestion() {
+            return this.quizState?.current_question?.text || '';
+        },
+
+        get currentAnswer() {
+            return this.quizState?.current_question?.answer || '';
+        },
+
+        get questionNumber() {
+            return this.quizState?.question_number || 0;
+        },
+
+        get totalQuestions() {
+            return this.quizState?.total_questions || 5;
+        },
+
+        get buzzerWinner() {
+            return this.quizState?.buzzer_winner_name || null;
+        },
+
+        get submittedAnswer() {
+            return this.quizState?.submitted_answer || null;
+        },
+
+        get isCorrect() {
+            return this.quizState?.is_correct;
+        },
+
+        get isGameOver() {
+            return this.questionNumber > this.totalQuestions;
+        }
+    };
+}
+</script>
+{% endblock %}
+
+{% block game_content %}
+<!-- Lobby -->
+<template x-if="phase === 'LOBBY'">
+    <div class="glass p-8 rounded-2xl text-center">
+        <div class="text-6xl mb-4">🎯</div>
+        <h2 class="text-2xl font-bold mb-2">早押しクイズ</h2>
+        <p class="text-text-light">参加者が揃ったら「ゲーム開始」を押してください</p>
+    </div>
+</template>
+
+<!-- Question Display -->
+<template x-if="phase !== 'LOBBY' && !isGameOver">
+    <div class="glass p-6 rounded-2xl animate-fade-in">
+        <!-- Progress -->
+        <div class="flex justify-between items-center mb-4">
+            <span class="phase-indicator phase-active">
+                Q<span x-text="questionNumber"></span> / <span x-text="totalQuestions"></span>
+            </span>
+            <span class="text-sm text-text-light" x-text="phase"></span>
+        </div>
+
+        <!-- Question -->
+        <div class="bg-white/50 p-6 rounded-xl mb-4">
+            <h2 class="text-2xl font-bold text-center" x-text="currentQuestion || '...'"></h2>
+        </div>
+
+        <!-- Buzzer Winner -->
+        <template x-if="buzzerWinner">
+            <div class="bg-primary/20 p-4 rounded-xl mb-4 text-center animate-pop-in">
+                <div class="text-lg">
+                    <span class="font-bold text-primary" x-text="buzzerWinner"></span> が早押し！
+                </div>
+            </div>
+        </template>
+
+        <!-- Answer Result -->
+        <template x-if="phase === 'RESULT'">
+            <div class="space-y-3">
+                <div class="p-4 rounded-xl text-center"
+                     :class="isCorrect ? 'bg-green-100' : 'bg-red-100'">
+                    <div class="text-3xl mb-2" x-text="isCorrect ? '⭕ 正解！' : '❌ 不正解'"></div>
+                    <div class="text-sm">
+                        回答: <span class="font-bold" x-text="submittedAnswer"></span>
+                    </div>
+                    <div class="text-sm text-text-light mt-1">
+                        正解: <span class="font-bold" x-text="currentAnswer"></span>
+                    </div>
+                </div>
+
+                <button @click="nextQuestion" class="btn-primary w-full py-3">
+                    次の問題へ
+                </button>
+            </div>
+        </template>
+
+        <!-- Waiting for buzz -->
+        <template x-if="phase === 'ANSWERING' && !buzzerWinner">
+            <div class="text-center text-text-light animate-pulse-slow">
+                早押しを待っています...
+            </div>
+        </template>
+
+        <!-- Waiting for answer -->
+        <template x-if="phase === 'JUDGING'">
+            <div class="text-center text-text-light animate-pulse-slow">
+                <span x-text="buzzerWinner"></span> の回答を待っています...
+            </div>
+        </template>
+    </div>
+</template>
+
+<!-- Game Over -->
+<template x-if="isGameOver">
+    <div class="glass p-8 rounded-2xl text-center animate-fade-in">
+        <div class="text-6xl mb-4">🏆</div>
+        <h2 class="text-3xl font-bold mb-4 text-primary">ゲーム終了！</h2>
+
+        <!-- Rankings -->
+        <div class="space-y-2 mb-6">
+            <template x-for="(player, index) in playerList.sort((a,b) => b.score - a.score)" :key="player.player_id">
+                <div class="flex items-center gap-3 p-3 bg-white/50 rounded-lg">
+                    <span class="text-2xl" x-text="index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : (index + 1)"></span>
+                    <span class="flex-1 font-bold" x-text="player.name"></span>
+                    <span class="text-xl font-bold text-primary" x-text="player.score + '問正解'"></span>
+                </div>
+            </template>
+        </div>
+
+        <button @click="resetGame" class="btn-secondary">
+            ロビーに戻る
+        </button>
+    </div>
+</template>
+{% endblock %}

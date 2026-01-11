@@ -1,0 +1,5 @@
+# Party Box Framework
+party-box @ git+https://github.com/tamkai/party-box-framework.git
+
+# ローカル開発用（上の行をコメントアウトして下を有効化）
+# party-box @ file://../..

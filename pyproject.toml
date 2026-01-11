@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "party-box"
+version = "0.1.0"
+description = "A reusable framework for building host/player party games with WebSocket communication"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.9"
+authors = [
+    {name = "tamkai"}
+]
+keywords = ["party-game", "websocket", "fastapi", "multiplayer", "real-time"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Framework :: FastAPI",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+dependencies = [
+    "fastapi>=0.100.0",
+    "uvicorn>=0.23.0",
+    "websockets>=11.0",
+    "pydantic>=2.0.0",
+    "jinja2>=3.1.0",
+    "python-multipart>=0.0.6",
+]
+
+[project.urls]
+Homepage = "https://github.com/tamkai/party-box-framework"
+Repository = "https://github.com/tamkai/party-box-framework"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["party_box*"]
+
+[tool.setuptools.package-data]
+party_box = [
+    "ui/templates/*.html",
+    "ui/static/**/*",
+]

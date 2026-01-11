@@ -1,0 +1,2 @@
+recursive-include party_box/ui/templates *
+recursive-include party_box/ui/static *
