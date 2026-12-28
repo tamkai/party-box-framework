@@ -202,6 +202,9 @@ class BaseGameEngine(ABC):
             return self.on_player_join(room, client_id, name)
 
         if msg_type == "START_GAME":
+            # Only the host can start the game
+            if not client_id.startswith("HOST"):
+                return False
             can_start, reason = self.can_start(room)
             if can_start:
                 self.setup(room)

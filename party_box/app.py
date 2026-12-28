@@ -196,7 +196,9 @@ def register_routes(app: FastAPI):
 
         except WebSocketDisconnect:
             manager.disconnect(websocket, room_id)
-            engine.on_player_leave(room, client_id)
+            # A reconnected client may already have a newer connection open
+            if not manager.has_connection(room_id, client_id):
+                engine.on_player_leave(room, client_id)
             await manager.broadcast_state(
                 room_id,
                 lambda cid: engine.get_filtered_view(room, cid)
