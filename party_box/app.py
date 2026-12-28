@@ -110,9 +110,9 @@ def register_routes(app: FastAPI):
     async def index(request: Request):
         """Landing page."""
         return app.state.templates.TemplateResponse(
+            request,
             "index.html",
             {
-                "request": request,
                 "title": app.state.title,
             }
         )
@@ -121,9 +121,9 @@ def register_routes(app: FastAPI):
     async def host_page(request: Request, room_id: str):
         """Host view page."""
         return app.state.templates.TemplateResponse(
+            request,
             "host.html",
             {
-                "request": request,
                 "room_id": room_id,
                 "title": app.state.title,
                 "local_ip": app.state.local_ip,
@@ -134,9 +134,9 @@ def register_routes(app: FastAPI):
     async def player_page(request: Request, room_id: str):
         """Player view page."""
         return app.state.templates.TemplateResponse(
+            request,
             "player.html",
             {
-                "request": request,
                 "room_id": room_id,
                 "title": app.state.title,
             }
@@ -196,7 +196,9 @@ def register_routes(app: FastAPI):
 
         except WebSocketDisconnect:
             manager.disconnect(websocket, room_id)
-            engine.on_player_leave(room, client_id)
+            # A reconnected client may already have a newer connection open
+            if not manager.has_connection(room_id, client_id):
+                engine.on_player_leave(room, client_id)
             await manager.broadcast_state(
                 room_id,
                 lambda cid: engine.get_filtered_view(room, cid)

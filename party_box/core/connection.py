@@ -67,8 +67,20 @@ class ConnectionManager:
 
         # Remove from mappings
         client_id = self.socket_to_client.pop(websocket, None)
-        if client_id:
-            self.client_to_socket.pop(client_id, None)
+        if client_id and self.client_to_socket.get(client_id) is websocket:
+            # Fall back to another open connection of the same client, if any
+            remaining = [ws for ws, cid in self.socket_to_client.items() if cid == client_id]
+            if remaining:
+                self.client_to_socket[client_id] = remaining[-1]
+            else:
+                del self.client_to_socket[client_id]
+
+    def has_connection(self, room_id: str, client_id: str) -> bool:
+        """Check if a client still has an open connection in a room."""
+        return any(
+            self.socket_to_client.get(ws) == client_id
+            for ws in self.active_connections.get(room_id, [])
+        )
 
     def get_client_id(self, websocket: WebSocket) -> Optional[str]:
         """Get the client ID for a WebSocket."""

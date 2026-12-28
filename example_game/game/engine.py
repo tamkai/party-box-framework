@@ -181,6 +181,9 @@ class QuizEngine(BaseGameEngine):
         # Hide answer from players
         if not is_host and data.get("game_state"):
             gs = data["game_state"]
+            # The question list contains every answer, including upcoming ones
+            gs.pop("questions", None)
+            gs.pop("used_question_indices", None)
             if gs.get("current_question"):
                 # Don't send answer to players during question
                 if room.phase in [Phase.ANSWERING.value, Phase.JUDGING.value]:
