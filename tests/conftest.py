@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 import uuid
+from contextlib import ExitStack
 from pathlib import Path
 
 import pytest
@@ -18,10 +19,8 @@ TIMEOUT = 5
 class Client:
     """画面1つ分の WebSocket 接続。"""
 
-    def __init__(self, address, room_id, client_id):
-        self.client_id = client_id
-        # proxy=None: 開発環境のプロキシ設定に影響されないようにする
-        self.ws = connect(f"ws://{address}/ws/{room_id}/{client_id}", proxy=None)
+    def __init__(self, ws):
+        self.ws = ws
 
     def send(self, msg_type, **data):
         self.ws.send(json.dumps({"type": msg_type, "data": data}))
@@ -95,13 +94,11 @@ def room_id():
 @pytest.fixture
 def open_client(server, room_id):
     """接続を開く関数。開いた接続はテスト後にすべて閉じる。"""
-    clients = []
+    with ExitStack() as stack:
 
-    def open_(client_id, room=room_id):
-        client = Client(server, room, client_id)
-        clients.append(client)
-        return client
+        def open_(client_id, room=room_id):
+            # proxy=None: 開発環境のプロキシ設定に影響されないようにする
+            connection = connect(f"ws://{server}/ws/{room}/{client_id}", proxy=None)
+            return Client(stack.enter_context(connection))
 
-    yield open_
-    for client in clients:
-        client.close()
+        yield open_
