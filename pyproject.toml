@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "party-box"
-version = "0.1.0"
+version = "0.1.1"
 description = "A reusable framework for building host/player party games with WebSocket communication"
 readme = "README.md"
 license = {text = "MIT"}
