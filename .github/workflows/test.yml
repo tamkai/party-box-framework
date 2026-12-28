@@ -1,0 +1,25 @@
+name: Tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+          check-latest: true
+      # バージョンを固定せず毎回最新版を入れ、依存関係の更新による故障に気づけるようにする
+      - name: Install latest dependencies
+        run: pip install --upgrade --upgrade-strategy eager . -r requirements-dev.txt
+      - name: Show installed versions
+        run: pip list
+      - name: Run tests
+        run: pytest -v

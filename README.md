@@ -126,6 +126,15 @@ app = create_app(
 | `UPDATE_CONFIG` | Host→Server | 設定変更 |
 | `STATE_UPDATE` | Server→All | 状態同期 |
 
+## テスト
+
+```bash
+pip install -e . -r requirements-dev.txt
+pytest
+```
+
+プルリクエストごとに GitHub Actions でも実行します。依存関係は固定せず、毎回最新版で確認します。
+
 ## ライセンス
 
 MIT
