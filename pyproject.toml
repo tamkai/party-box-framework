@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "party-box"
-version = "0.1.0"
+version = "0.1.1"
 description = "A reusable framework for building host/player party games with WebSocket communication"
 readme = "README.md"
 license = {text = "MIT"}
@@ -25,7 +25,7 @@ classifiers = [
     "Programming Language :: Python :: 3.12",
 ]
 dependencies = [
-    "fastapi>=0.100.0",
+    "fastapi>=0.108.0",
     "uvicorn>=0.23.0",
     "websockets>=11.0",
     "pydantic>=2.0.0",
