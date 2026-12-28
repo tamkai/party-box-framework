@@ -27,6 +27,13 @@ function basePlayerApp() {
         myScore: 0,
         hasAnswered: false,
 
+        // Derived state (see updateDerivedState)
+        myPlayer: null,
+        otherPlayers: [],
+        myRank: 0,        // 1-based, 0 if not in the players list
+        isLobby: true,
+        isWaiting: true,
+
         // Init guard
         _initialized: false,
 
@@ -118,6 +125,8 @@ function basePlayerApp() {
                 this.hasAnswered = false;
             }
 
+            this.updateDerivedState();
+
             // Phase change haptics
             if (this.phase !== oldPhase) {
                 this.onPhaseChange(oldPhase, this.phase);
@@ -181,46 +190,25 @@ function basePlayerApp() {
             }
         },
 
-        // Computed properties
-
         /**
-         * Get my player object.
+         * Recalculate the derived values from the current state.
+         *
+         * These are plain data rather than getters: games extend this object
+         * with spread syntax ({...basePlayerApp()}), which would copy a getter as
+         * the fixed value it had at page load.
          */
-        get myPlayer() {
-            return this.players[this.clientId] || null;
-        },
+        updateDerivedState() {
+            const all = Object.values(this.players);
 
-        /**
-         * Get array of other players.
-         */
-        get otherPlayers() {
-            return Object.values(this.players).filter(p => p.player_id !== this.clientId);
-        },
-
-        /**
-         * Get my rank based on score.
-         */
-        get myRank() {
-            const sorted = Object.values(this.players)
-                .sort((a, b) => (b.score || 0) - (a.score || 0));
-            const index = sorted.findIndex(p => p.player_id === this.clientId);
-            return index + 1;
-        },
-
-        /**
-         * Check if in lobby phase.
-         */
-        get isLobby() {
-            return this.phase === 'LOBBY';
-        },
-
-        /**
-         * Check if waiting for something.
-         */
-        get isWaiting() {
-            return this.phase === 'LOBBY' ||
-                   (this.phase === 'ANSWERING' && this.hasAnswered) ||
-                   this.phase === 'JUDGING';
+            this.myPlayer = this.players[this.clientId] || null;
+            this.otherPlayers = all.filter(p => p.player_id !== this.clientId);
+            this.myRank = all
+                .sort((a, b) => (b.score || 0) - (a.score || 0))
+                .findIndex(p => p.player_id === this.clientId) + 1;
+            this.isLobby = this.phase === 'LOBBY';
+            this.isWaiting = this.phase === 'LOBBY' ||
+                (this.phase === 'ANSWERING' && this.hasAnswered) ||
+                this.phase === 'JUDGING';
         }
     };
 }

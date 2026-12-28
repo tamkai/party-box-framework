@@ -18,6 +18,12 @@ function baseHostApp() {
         config: {},
         gameState: null,
 
+        // Derived state (see updateDerivedState)
+        playerList: [],       // All players, for iteration
+        playerCount: 0,       // Connected players only
+        isLobby: true,
+        isGameActive: false,  // Not in lobby or result
+
         // UI State
         joinUrl: '',
         localIp: '',
@@ -99,6 +105,7 @@ function baseHostApp() {
             this.players = data.players || {};
             this.config = data.config || {};
             this.gameState = data.game_state || null;
+            this.updateDerivedState();
 
             // Call game-specific update if defined
             if (typeof this.onStateUpdate === 'function') {
@@ -173,34 +180,18 @@ function baseHostApp() {
             });
         },
 
-        // Computed properties
-
         /**
-         * Get array of players for iteration.
+         * Recalculate the derived values from the current state.
+         *
+         * These are plain data rather than getters: games extend this object
+         * with spread syntax ({...baseHostApp()}), which would copy a getter as
+         * the fixed value it had at page load.
          */
-        get playerList() {
-            return Object.values(this.players);
-        },
-
-        /**
-         * Get number of connected players.
-         */
-        get playerCount() {
-            return this.playerList.filter(p => p.is_connected).length;
-        },
-
-        /**
-         * Check if in lobby phase.
-         */
-        get isLobby() {
-            return this.phase === 'LOBBY';
-        },
-
-        /**
-         * Check if game is active (not lobby or result).
-         */
-        get isGameActive() {
-            return this.phase !== 'LOBBY' && this.phase !== 'RESULT';
+        updateDerivedState() {
+            this.playerList = Object.values(this.players);
+            this.playerCount = this.playerList.filter(p => p.is_connected).length;
+            this.isLobby = this.phase === 'LOBBY';
+            this.isGameActive = this.phase !== 'LOBBY' && this.phase !== 'RESULT';
         }
     };
 }

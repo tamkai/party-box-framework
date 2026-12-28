@@ -418,25 +418,24 @@ onPhaseChange(oldPhase, newPhase) {
 
 ### 注意: getterの制限
 
+スプレッド演算子でコピーされる側（`...` の中）のgetterは、コピー時点の値で固定されます。
+
+`baseHostApp()` の `playerList` / `playerCount` / `isLobby` / `isGameActive` と、`basePlayerApp()` の `myPlayer` / `otherPlayers` / `myRank` / `isLobby` / `isWaiting` は、状態を受信するたびに更新される通常の値なので、そのまま使えます。
+
 ```javascript
-// NG: スプレッド演算子でgetterは静的値になる
+// NG: 共通部品のgetterは、スプレッドすると固定値になる
+const shared = () => ({ get total() { return Object.keys(this.players).length; } });
+function hostApp() {
+    return { ...baseHostApp(), ...shared() };
+}
+
+// OK: 返すオブジェクトに直接書いたgetterは動的に機能する
 function hostApp() {
     return {
         ...baseHostApp(),
-        get playerCount() { return Object.keys(this.players).length; }
+        get total() { return Object.keys(this.players).length; }
     };
 }
-
-// OK: 関数として定義
-function hostApp() {
-    return {
-        ...baseHostApp(),
-        getPlayerCount() { return Object.keys(this.players).length; }
-    };
-}
-
-// OK: テンプレートで直接計算
-<span x-text="Object.keys(players).length"></span>
 ```
 
 ---

@@ -361,28 +361,13 @@ body {
 
 ### Alpine.js getter の制限
 
-スプレッド演算子でベースアプリを継承する場合、getterは静的値になります：
+スプレッド演算子でコピーされる側のgetterは、コピー時点の値で固定されます。`playerCount` などベースアプリの値は状態の受信ごとに更新されるので、そのまま使えます：
 
 ```javascript
-// NG: getterが動的に機能しない
-function hostApp() {
-    return {
-        ...baseHostApp(),
-        get playerCount() { return Object.values(this.players).length; }
-    };
-}
-
-// OK: テンプレート内で直接計算
-<span x-text="Object.values(players).length"></span>
-
-// OK: 関数として定義
-function hostApp() {
-    return {
-        ...baseHostApp(),
-        getPlayerCount() { return Object.values(this.players).length; }
-    };
-}
+<span x-text="playerCount"></span>
 ```
+
+詳しくは [development-guide.md](development-guide.md) の「getterの制限」を参照してください。
 
 ### Tailwind CSS との併用
 
