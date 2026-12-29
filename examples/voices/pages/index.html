@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>みんなの声</title>
+    <link rel="icon" href="data:,">
+    <link href="voices.css" rel="stylesheet">
+</head>
+<body class="entry">
+    <main>
+        <h1>みんなの声</h1>
+        <p>大きい画面で問いを出し、スマホから名前なしで意見を集めます。</p>
+        <button type="button" class="btn" id="open">部屋をつくる</button>
+    </main>
+    <script type="module">
+        import { newRoomId } from './static/framework/kit/room.js';
+        document.getElementById('open').addEventListener('click', () => { location.href = `host/${newRoomId()}`; });
+    </script>
+</body>
+</html>

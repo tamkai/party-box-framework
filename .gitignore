@@ -26,3 +26,8 @@ env/
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Cloudflare
+node_modules/
+.wrangler/
+.dev.vars

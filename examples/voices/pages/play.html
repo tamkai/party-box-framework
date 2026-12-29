@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>みんなの声</title>
+    <link rel="icon" href="data:,">
+    <link href="../voices.css" rel="stylesheet">
+</head>
+<body class="play">
+    <p class="offline" id="offline" role="status" hidden>接続が切れました。つなぎ直しています…</p>
+    <main id="panel"><h1>つないでいます…</h1></main>
+    <script type="module">
+        import { RoomConnection, myId, roomIdFromPath } from '../static/framework/kit/room.js';
+        import { esc, renderForm } from '../static/framework/kit/ui.js';
+
+        const panel = document.getElementById('panel');
+        const net = new RoomConnection(roomIdFromPath(), myId(), {
+            onStatus: (ok) => { document.getElementById('offline').hidden = ok; },
+            onState: (state) => renderForm(panel, view(state)),
+        });
+
+        const view = ({ question, open, left, voices }) => (!question
+            ? '<h1>参加できました</h1><p>問いが出るまで、大きい画面を見てお待ちください。</p>'
+            : `<h1>${esc(question)}</h1>${form(open, left)}<ul>${[...voices].reverse().map((v) =>
+                `<li><span>${esc(v.text)}</span>${v.mine ? `<b>あなた ♥ ${v.likes}</b>` : `<button type="button" data-like="${v.id}" aria-pressed="${v.liked}" aria-label="共感する" ${open ? '' : 'disabled'}>♥ ${v.likes}</button>`}</li>`).join('')}</ul>`);
+
+        const form = (open, left) => {
+            if (!open) return '<p>受付は終わりました。</p>';
+            if (!left) return '<p>たくさんの意見をありがとうございます。ほかの人の意見に共感を押せます。</p>';
+            return `<form><label for="text">あなたの意見（名前は出ません）</label><textarea id="text" name="text" maxlength="60" rows="2" required></textarea><button class="btn">送る</button></form>`;
+        };
+
+        panel.addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (net.send('ADD', { text: new FormData(event.target).get('text') })) event.target.reset();
+        });
+        panel.addEventListener('click', ({ target }) => {
+            if (target.dataset.like) net.send('LIKE', { id: Number(target.dataset.like) });
+        });
+    </script>
+</body>
+</html>
