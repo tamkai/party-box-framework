@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>みんなの声（みんなで見る画面）</title>
+    <link rel="icon" href="data:,">
+    <link href="../voices.css" rel="stylesheet">
+</head>
+<body class="host">
+    <p class="offline" id="offline" role="status" hidden>接続が切れました。つなぎ直しています…</p>
+    <aside>
+        <h2>スマホで読み取って参加</h2>
+        <div id="qr" role="img" aria-label="参加用のQRコード"></div>
+        <p id="join-url"></p>
+        <p id="people"></p>
+    </aside>
+    <main>
+        <header id="question"></header>
+        <ul id="voices" aria-live="polite"></ul>
+    </main>
+    <script type="module">
+        import { RoomConnection, joinUrl, newHostId, qrSvg, roomIdFromPath } from '../static/framework/kit/room.js';
+        import { esc, render, renderForm } from '../static/framework/kit/ui.js';
+
+        const $ = (id) => document.getElementById(id);
+        const url = joinUrl(roomIdFromPath());
+        $('qr').innerHTML = qrSvg(url);
+        $('join-url').textContent = url.replace(/^https?:\/\//, '');
+
+        let editing = false, state = null;
+        const net = new RoomConnection(roomIdFromPath(), newHostId(), {
+            onStatus: (ok) => { $('offline').hidden = ok; },
+            onState: (next) => { state = next; draw(); },
+        });
+
+        function draw() {
+            render($('people'), `<strong>${state.people}</strong>人が参加中`);
+            renderForm($('question'), editing || !state.question
+                ? `<form><label for="ask">みんなへの問い</label><input id="ask" name="question" maxlength="60" required placeholder="例：最近うれしかったことは？"><button class="btn">問いを出す</button></form>`
+                : `<h1>${esc(state.question)}</h1><button type="button" class="btn btn-sub" data-send="${state.open ? 'CLOSE' : 'OPEN'}">${state.open ? '受付を終える' : '受付を再開する'}</button><button type="button" class="btn btn-sub" data-edit>次の問い</button>`);
+            const voices = [...state.voices].sort((a, b) => b.likes - a.likes || b.id - a.id);
+            render($('voices'), voices.map((v) => `<li class="${v.likes && v.likes === voices[0].likes ? 'top' : ''}"><span>${esc(v.text)}</span><b>♥ ${v.likes}</b><button type="button" data-remove="${v.id}" aria-label="この意見を消す">×</button></li>`).join('')
+                || (state.question ? '<li class="empty">意見を待っています…</li>' : ''));
+        }
+
+        $('question').addEventListener('submit', (event) => {
+            event.preventDefault();
+            if (net.send('ASK', { question: new FormData(event.target).get('question') })) editing = false;
+        });
+        document.addEventListener('click', ({ target }) => {
+            if (target.dataset.send) net.send(target.dataset.send);
+            if (target.dataset.remove) net.send('REMOVE', { id: Number(target.dataset.remove) });
+            if ('edit' in target.dataset) { editing = true; draw(); }
+        });
+    </script>
+</body>
+</html>

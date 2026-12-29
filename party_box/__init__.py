@@ -10,7 +10,7 @@ from .game.base_engine import BaseGameEngine
 from .game.phase import Phase
 from .app import create_app
 
-__version__ = "0.1.1"
+__version__ = "0.2.0"
 __all__ = [
     "ConnectionManager",
     "Room",

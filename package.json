@@ -1,0 +1,22 @@
+{
+  "name": "party-box",
+  "version": "0.2.0",
+  "description": "スマホで参加する部屋とQRコードの土台（Cloudflare 版）",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./room": "./cloudflare/room.js",
+    "./worker": "./cloudflare/worker.js",
+    "./build": "./cloudflare/build.js",
+    "./dev-server": "./cloudflare/dev-server.js"
+  },
+  "files": ["cloudflare", "party_box/ui/static/kit"],
+  "scripts": {
+    "example": "wrangler dev -c examples/voices/wrangler.jsonc",
+    "test": "node --test --test-concurrency=1 tests/cloudflare/*.test.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  }
+}
