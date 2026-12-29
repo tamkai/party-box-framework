@@ -2,7 +2,7 @@
 * { box-sizing: border-box; margin: 0; }
 [hidden] { display: none !important; }
 body { min-height: 100dvh; background: var(--paper); color: var(--ink); font: 500 17px/1.6 "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif; }
-h1 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.6rem); line-height: 1.35; text-wrap: balance; }
+h1 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.6rem); line-height: 1.35; text-wrap: balance; word-break: auto-phrase; }
 ul { list-style: none; padding: 0; }
 label { display: block; color: var(--sub); }
 input, textarea { width: 100%; padding: 12px 14px; font: inherit; color: inherit; background: var(--card); border: 1px solid #8593a6; border-radius: 10px; }
